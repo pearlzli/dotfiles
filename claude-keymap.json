@@ -150,6 +150,8 @@
             "bindings": {
                 "wheelup": "scroll:lineUp",
                 "wheeldown": "scroll:lineDown",
+                "ctrl+p": "scroll:lineUp",
+                "ctrl+n": "scroll:lineDown",
                 "meta+p": "scroll:halfPageUp",
                 "meta+n": "scroll:halfPageDown",
                 "meta+v": "scroll:fullPageUp",
