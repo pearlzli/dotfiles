@@ -4,6 +4,10 @@
 
 Do **not** wrap docstring text to a line-length limit. Write each paragraph as one long line and let the editor soft-wrap it; hard line breaks inside a paragraph make docstrings painful to edit and produce noisy diffs when a sentence changes. Line-length limits apply to code, not to prose.
 
+Make the first paragraph of a docstring (after the signature, in Julia) a one-sentence description of what the function does. Put further detail in later paragraphs.
+
+When the information is already a list (several outputs, files, methods, cases or steps), write it as a bulleted or numbered list rather than a long paragraph.
+
 Place the triple quotes by length: a single-paragraph docstring keeps its quotes on the same line as the text, and anything longer puts each set of quotes on its own line.
 
 ```python
@@ -37,9 +41,51 @@ Description.
 """
 ````
 
+Otherwise, Julia docstrings follow the [Julia manual's conventions](https://docs.julialang.org/en/v1/manual/documentation/#man-writing-documentation), with these choices where the manual offers options or conflicts with the rules here:
+
+- After the signature, a one-sentence summary in the imperative ("Plot …", not "Plots …"), then any further detail in its own paragraph.
+- Many keyword arguments become `kwargs...` in the signature (not the manual's `<keyword arguments>`) and are listed under an `# Arguments` heading, one bullet each. Use the list only when the arguments need it; describe a few simple ones in prose.
+- Write each `# Arguments` entry as `` - `name::Type = default`: description ``, with spaces around `=` (unlike the manual's `name::Type=default`).
+- Leave a blank line after each Markdown heading such as `# Arguments`.
+- No `# Examples` section, and no "See also" line (see the self-contained rule below).
+
+````julia
+"""
+```
+timeofdayplot(Ys::AxisArray...; kwargs...)
+timeofdayplot!(plt, Ys::AxisArray...; kwargs...)
+```
+
+Plot each array in `Ys` against time of day.
+
+Each array has an `:h` axis for the x-axis; its other axes are draws to summarize.
+
+# Arguments
+
+- `stat::Symbol = :median`: `:median`, `:mean`, or `:draws`.
+- `panel_size = (400,300)`: size of each panel.
+"""
+````
+
 Keep docstrings and comments self-contained: describe what the code itself does. Mention another function, type, setting, or variable only when it's essential to understanding the code (e.g. an argument's type, or a key the function reads or writes). No "see `foo`" pointers, no contrasts like "as opposed to `Bar`", and no notes on which other function consumes the result; such references go stale whenever names or structure change.
 
 Write docstrings and comments in plain, precise terms rather than idiosyncratic jargon. Don't coin shorthand labels for things ("the gate", "the fast suite") or use a vague word where a precise one exists (plain "measure" when the code means a specific type); use the precise term for the thing itself (its type, the input, the column, the command that runs). Precision means exact words, not more references: it doesn't license mentioning other code that the self-contained rule above excludes. The same goes for READMEs, commit messages and what you tell me in chat.
+
+## Comments
+
+Keep comments concise and next to the code they document. Don't write one long comment above a block that explains every step below it; split it up and put each piece directly above the lines it describes (e.g. the reason for a `continue` right above that `continue`).
+
+Don't break a long comment line just to fit a line-length limit. Instead, write one sentence per line and keep the sentences short.
+
+```julia
+# Skip markets m where route j is infeasible
+!j_m_flags[j,m] && continue
+
+# Cohort h's earliest member is on leg g from h̲ to h̅
+# Cohort h's latest member is on leg g from h̲_next to h̅_next
+L0, R0 = h̲[j,h,g,l,m,t], h̅[j,h,g,l,m,t]
+L1, R1 = h̲_next[j,h,g,l,m,t], h̅_next[j,h,g,l,m,t]
+```
 
 ## Blank lines
 
@@ -116,6 +162,18 @@ function demand_moment_errors(
 ## Packages
 
 Never install Julia packages (`Pkg.add` or otherwise) on my behalf, in a project environment or a scratch one. Write the code and the `using` line, then tell me which package to install.
+
+## Keyword indexing
+
+When indexing an array by axis name, as with AxisArrays, write the keyword indices without spaces around `=`: `y[j=atvalue(1)]`, `Q2[c=:sov, m=atvalue(m)]`. This is indexing, not a function call, so it doesn't follow the spaced-keyword style of calls; calls such as `view(y; j = atvalue(1))` keep their spaces.
+
+## Revise and session restarts
+
+My Julia sessions load code through Revise (`includet` or packages), so don't tell me to restart the session after editing code. Revise applies changes to method definitions, including changed signatures and new methods, the next time I run something.
+
+With `includet`, Revise only re-evaluates method definitions (its default `__revise_mode__ = :evalmeth`); other top-level code in a tracked file isn't rerun. So a changed global assignment, or a new `includet("x.jl")` line added to a tracked file such as `main.jl`, takes effect only if I run it: tell me the line to run in the session instead of a restart.
+
+Suggest a restart only for changes Revise can't apply: type (`struct`) definitions or `const`s (Revise can revise structs only on Julia 1.12+, with Revise 3.13+), a variable and a function sharing a name, and removed `export`s. A changed macro doesn't reach code that already expanded it; `revise(MyModule)` re-evaluates the module's definitions without a restart.
 
 ## Scripts outside the repo
 
