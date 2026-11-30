@@ -163,7 +163,7 @@ case $OSTYPE in
         brew install uv # Python package manager
         brew install wget
         brew install --cask lyx
-        brew install --cask mactex
+        brew install --cask mactex-no-gui
         brew install --cask skim
 
         # The following are easier to build using Brew than in Julia
