@@ -149,6 +149,7 @@
 
 (setq markdown-asymmetric-header t)
 (setq markdown-enable-math t)
+(setq markdown-fontify-code-blocks-natively t)
 (setq markdown-list-indent-width 2)
 (add-hook 'markdown-mode-hook 'pandoc-mode)
 (defconst markdown-regex-highlight
@@ -179,6 +180,8 @@ Group 4 matches the text inside the delimiters.")
   "Show the table of contents for the current document."
   (interactive) (occur "#+ ") (other-window 1))
 (with-eval-after-load 'markdown-mode
+  (set-face-attribute 'markdown-code-face nil :background "#3a3a3a" :extend t) ; lighter gray code block background, extended to window edge
+  (set-face-attribute 'markdown-pre-face nil :background "#3a3a3a" :extend t)  ;
   (define-key markdown-mode-map (kbd "C-c C-f") (lookup-key markdown-mode-map (kbd "C-c C-s"))) ; use AUCTeX-like key bindings
   (define-key markdown-mode-map (kbd "C-c C-s") nil)                                            ;
   (define-key markdown-mode-map (kbd "C-c C-b") nil)                                            ;
