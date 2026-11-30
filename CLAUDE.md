@@ -171,6 +171,12 @@ Never install Julia packages (`Pkg.add` or otherwise) on my behalf, in a project
 
 When indexing an array by axis name, as with AxisArrays, write the keyword indices without spaces around `=`: `y[j=atvalue(1)]`, `Q2[c=:sov, m=atvalue(m)]`. This is indexing, not a function call, so it doesn't follow the spaced-keyword style of calls; calls such as `view(y; j = atvalue(1))` keep their spaces.
 
+## Named rather than positional indexing
+
+Prefer indexing AxisArrays by axis name rather than by position where it makes the code clearer, e.g. where the indices are computed or only some axes are selected: `x[k=mod1(i, 2), h=h, l=cld(i, 2), t=t]` rather than `x[mod1(i, 2), h, cld(i, 2), t]`, and `view(ṽ; k, l, t)` rather than `view(ṽ, k, :, l, t)`. Named indexing also keeps the code independent of the order of the axes, and costs nothing at run time, since the names are resolved when the code compiles. Keep positional indexing where it mirrors nearby TensorCast notation, e.g. `ψ[k,h̃,l,:] .= …` next to `@cast ψ[k,h̃,l,s] = …`. An integer index is still a position along its axis (`k=1` is the first lane), not an axis value; use `atvalue` for values.
+
+When a function's axis name varies with the caller (e.g. a time axis that is `:h` or `:h̃`, given by a type parameter `TimeOfDay`), write `Axis{TimeOfDay}(h̃)` or take a keyword `view` of the other axes once, since a keyword index needs a literal name. TensorCast expressions (`@cast`, `@reduce`) stay positional: the order of the indices in their brackets is the array's dimension order.
+
 ## Revise and session restarts
 
 My Julia sessions load code through Revise (`includet` or packages), so don't tell me to restart the session after editing code. Revise applies changes to method definitions, including changed signatures and new methods, the next time I run something.
