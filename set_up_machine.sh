@@ -231,7 +231,7 @@ esac
 cd $HOME
 
 # Create symlinks
-for file in ".bashrc" ".tmux.conf" ".emacs" ".emacs-modes.el" ".gitconfig" ".condarc"; do
+for file in ".bashrc" ".tmux.conf" ".emacs" ".emacs-modes.el" ".emacs-packages.el" ".gitconfig" ".condarc"; do
     try_symlink "$file"
 done
 
