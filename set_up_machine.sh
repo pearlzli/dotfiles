@@ -162,7 +162,6 @@ case $OSTYPE in
         brew install tmux
         brew install uv # Python package manager
         brew install wget
-        brew install --cask lyx
         brew install --cask mactex-no-gui
         brew install --cask skim
 
