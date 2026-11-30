@@ -73,6 +73,7 @@
   "Show a table of contents of function definitions for the current document."
   (interactive) (occur "^function") (other-window 1))
 (with-eval-after-load 'julia-mode
+  (define-key julia-mode-map (kbd "TAB") 'julia-latexsub-or-indent)
   (define-key julia-mode-map (kbd "C-c t") 'julia-occur-functions))
 
 ;; =========================================================
