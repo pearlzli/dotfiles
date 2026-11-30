@@ -1,3 +1,7 @@
+# Writing
+
+Use the Oxford comma in every list of three or more items (`a, b, and c`, not `a, b and c`), in everything you write: chat, commit messages, READMEs, docs, comments, and docstrings.
+
 # Code style
 
 ## Docstrings
