@@ -18,6 +18,7 @@
         csv-mode
         ess
         git-modes
+        gnu-elpa-keyring-update ; current GPG keys for verifying GNU ELPA packages
         julia-mode
         markdown-mode
         pandoc-mode
