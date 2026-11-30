@@ -230,9 +230,25 @@ Group 4 matches the text inside the delimiters.")
   (define-key python-mode-map (kbd "C-c t") 'python-occur-functions-and-classes))
 
 ;; Add Julia-like tab-Unicode substitution
+(defun my-latexsub-or-indent ()
+  "Replace the LaTeX name before point, such as `\\pi', with its Unicode character from `julia-mode-latexsubs', or else indent the line."
+  (interactive "*")
+  (let* ((end (point))
+         ;; Start of the name: the backslash before point, with no whitespace in between
+         (beg (save-excursion
+                (skip-chars-backward "^\\\\ \t\n")
+                (and (eq (char-before) ?\\) (1- (point)))))
+         (name (and beg (buffer-substring-no-properties beg end)))
+         (sub (and name (gethash name julia-mode-latexsubs))))
+    (if sub
+        (progn
+          (delete-region beg end)
+          (insert sub))
+      ;; Indent by the current mode's rules
+      (indent-for-tab-command))))
 (with-eval-after-load 'python
   (require 'julia-mode)
-  (add-hook 'python-mode-hook (lambda () (local-set-key (kbd "TAB") #'julia-latexsub-or-indent))))
+  (define-key python-mode-map (kbd "TAB") 'my-latexsub-or-indent))
 
 ;; =========================================================
 ;; Stata
