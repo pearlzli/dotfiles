@@ -1,6 +1,6 @@
 (require 'package)
 (package-initialize)
-(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/"))
+(add-to-list 'package-archives '("melpa" . "http://www.mirrorservice.org/sites/stable.melpa.org/packages/"))
 
 (when (version< emacs-version "26.3")
   ; Fix "Failed to download 'melpa' archive" error
