@@ -27,16 +27,30 @@ fi
 # 2. https://coderwall.com/p/fasnya/add-git-branch-name-to-bash-prompt
 # 3. https://stackoverflow.com/questions/10406926/how-do-i-change-the-default-virtualenv-prompt
 # 4. https://stackoverflow.com/questions/2564634/convert-absolute-path-into-relative-path-given-a-current-directory-using-bash
+rel_env_path() {
+    # Print the path $1 relative to the working directory
+    local rel_path
+    rel_path="$(perl -le 'use File::Spec; print File::Spec->abs2rel(@ARGV)' "$1" "$PWD")"
+    # Prefix ./ to a path below the working directory, so it doesn't look like an env name
+    case "$rel_path" in
+        .|..|../*) echo "$rel_path" ;;
+        *) echo "./$rel_path" ;;
+    esac
+}
 parse_git_branch() {
   git branch 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/(\1) /'
 }
 parse_python_venv() {
     if [[ -n "$VIRTUAL_ENV" ]]; then
-        rel_venv="$(perl -le 'use File::Spec; print File::Spec->abs2rel(@ARGV)' $VIRTUAL_ENV $pwd)"
-        echo "($rel_venv) "
-    elif command -v conda &> /dev/null && [[ -n "$CONDA_PREFIX" ]]; then
-        rel_venv="$(perl -le 'use File::Spec; print File::Spec->abs2rel(@ARGV)' $CONDA_PREFIX $pwd)"
-        echo "($rel_venv) "
+        echo "($(rel_env_path "$VIRTUAL_ENV")) "
+    # Show the conda env unless it's base
+    elif [[ -n "$CONDA_DEFAULT_ENV" && "$CONDA_DEFAULT_ENV" != "base" ]]; then
+        # A path env's CONDA_DEFAULT_ENV is its path, so show the path relative to here
+        if [[ "$CONDA_DEFAULT_ENV" == */* ]]; then
+            echo "($(rel_env_path "$CONDA_PREFIX")) "
+        else
+            echo "($CONDA_DEFAULT_ENV) "
+        fi
     fi
 }
 export VIRTUAL_ENV_DISABLE_PROMPT=1
