@@ -203,11 +203,6 @@
 ;; Don't ask for an overlay specification when inserting an \item
 ;; https://emacs.stackexchange.com/a/7573/14500
 (setq LaTeX-beamer-item-overlay-flag nil)
-(defun LaTeX-beamer-replace-frametitle ()
-  "Replace \\begin{frame}{My Title} with \\begin{frame}\\n\\frametitle{My Title}"
-  (interactive)
-  (replace-regexp "\\\\begin{frame}\\(<.*>\\)?\\(\\[.*\\]\\)?{" "\\\\begin{frame}\\1\\2
-  \\\\frametitle{"))
 
 ;; Treat beamer wideitemize/wideenumerate environments like itemize/enumerate
 (defun my-LaTeX-add-wide-lists ()
