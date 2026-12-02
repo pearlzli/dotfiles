@@ -90,6 +90,18 @@
   (TeX-auto-generate "~/dotfiles/tex/latex" "~/dotfiles/tex/latex/auto") ; https://tex.stackexchange.com/a/410552/116532
   'TeX-normal-mode) ; https://www.gnu.org/software/auctex/manual/auctex/Parsing-Files.html
 
+; Treat beamer wideitemize/wideenumerate environments like itemize/enumerate
+(defun my-LaTeX-add-wide-lists ()
+  "In beamer documents that define wideitemize or wideenumerate, make `C-c C-e' start the environment with an `\\item', and make `M-RET' in it insert an `\\item' with beamer's overlay prompt."
+  ;; AUCTeX's beamer style sets itemize's item command to LaTeX-item-beamer
+  (when (eq (cdr (assoc "itemize" LaTeX-item-list)) 'LaTeX-item-beamer)
+    (dolist (env '("wideitemize" "wideenumerate"))
+      ;; Skip environments that the document's classes, packages, and source don't define
+      (when (assoc env (LaTeX-environment-list))
+        (LaTeX-add-environments (list env 'LaTeX-env-item))
+        (add-to-list 'LaTeX-item-list (cons env 'LaTeX-item-beamer))))))
+(add-hook 'TeX-update-style-hook #'my-LaTeX-add-wide-lists)
+
 ; Add custom font specifier commands
 ; https://tex.stackexchange.com/a/239547
 (with-eval-after-load 'latex
