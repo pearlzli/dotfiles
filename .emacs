@@ -1,10 +1,9 @@
 ;;; -*- lexical-binding: t; -*-
 
-;; Added by Package.el.  This must come before configurations of
-;; installed packages.  Don't delete this line.  If you don't want it,
-;; just comment it out by adding a semicolon to the start of the line.
-;; You may delete these explanatory comments.
-(package-initialize)
+;; Initialize installed packages before configuring them (automatic since Emacs 27)
+(require 'package)
+(when (< emacs-major-version 27)
+  (package-initialize))
 
 ;; Set package archives and package-selected-packages
 (load "~/.emacs-packages.el")
@@ -227,8 +226,9 @@
 ;; DISPLAY
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-;; Highlight selections
-(transient-mark-mode t)
+;; Highlight selections (default since Emacs 23)
+(when (< emacs-major-version 23)
+  (transient-mark-mode t))
 
 ;; Show row and column numbers in bottom bar
 ;; https://stackoverflow.com/a/43902887/2756250
@@ -252,12 +252,14 @@
   (setq linum-format "%4d ")
   (bind-key* "C-x l" 'linum-mode))
 
-;; Unique buffer names, e.g. filename<dir1> and filename<dir2>
-(require 'uniquify)
-(setq uniquify-buffer-name-style (quote post-forward-angle-brackets))
+;; Unique buffer names, e.g. filename<dir1> and filename<dir2> (default since Emacs 24.4)
+(when (version< emacs-version "24.4")
+  (require 'uniquify)
+  (setq uniquify-buffer-name-style 'post-forward-angle-brackets))
 
-;; Highlight matching and mismatched parentheses
-(show-paren-mode t)
+;; Highlight matching and mismatched parentheses (default since Emacs 28)
+(when (< emacs-major-version 28)
+  (show-paren-mode t))
 (setq show-paren-delay 0)
 
 ;; Highlight trailing whitespace
