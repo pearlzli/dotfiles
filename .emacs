@@ -264,8 +264,11 @@
 ;; Highlight trailing whitespace
 (setq-default show-trailing-whitespace t)
 
+;; Show selected regions in inverse video
+;; Turn off default yellow background color (would become foreground color in inverse video)
+(set-face-attribute 'region nil :inverse-video t :background 'unspecified)
+
 ;; Colors
-(set-face-attribute 'region nil :inverse-video t)
 (set-face-background 'show-paren-match "brightblack")
 (set-face-background 'show-paren-mismatch "red")
 (set-face-background 'trailing-whitespace "brightred")
@@ -278,7 +281,6 @@
 (set-face-foreground 'font-lock-type-face "brightcyan")
 (set-face-foreground 'font-lock-variable-name-face "yellow")
 (set-face-foreground 'minibuffer-prompt "brightblue")
-(set-face-background 'region "yellow")
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; CUSTOM VARIABLES
