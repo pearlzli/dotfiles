@@ -124,7 +124,7 @@
 (defun my-TeX-auto-generate ()
   "Auto-generate and reapply style hooks"
   (TeX-auto-generate "~/dotfiles/tex/latex" "~/dotfiles/tex/latex/auto")
-  'TeX-normal-mode)
+  (TeX-normal-mode))
 (with-eval-after-load 'tex
   (add-to-list 'TeX-command-list
                '("Auto Generate" "my-TeX-auto-generate" TeX-run-function nil t
