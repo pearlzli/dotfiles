@@ -126,16 +126,18 @@
 ;; Reload .emacs with C-x C-e (originally bound to eval-last-sexp)
 (bind-key* "C-x C-e" (lambda () (interactive) (load-file "~/.emacs")))
 
-;; Reload current file if buffer not modified
-;; https://emacs.stackexchange.com/a/171/14500
-;; Bind to C-x C-r (originally bound to find-file-read-only)
-(defun revert-buffer-no-confirm ()
-    "Revert buffer without asking for confirmation."
-    (interactive)
-    (progn
-      (revert-buffer t (not (buffer-modified-p)) t)
-      (message "Reloaded file %s" buffer-file-name)))
-(bind-key* "C-x C-r" 'revert-buffer-no-confirm)
+;; Reload the current file with C-x C-r, asking first only if the buffer has unsaved changes
+;; Define revert-buffer-quick on Emacs versions before 29, which lack it
+(when (< emacs-major-version 29)
+  (defun revert-buffer-quick (&optional auto-save)
+    "Revert the current buffer, asking for confirmation only if it has unsaved changes or isn't visiting a file."
+    (interactive "P")
+    (if (and buffer-file-name (not (buffer-modified-p)))
+        (progn
+          (revert-buffer (not auto-save) t)
+          (message "Reverted buffer"))
+      (revert-buffer (not auto-save)))))
+(bind-key* "C-x C-r" 'revert-buffer-quick)
 
 ;; Rebind minibuffer history browsing to C-n and C-p (originally M-n and M-p)
 ;; https://www.emacswiki.org/emacs/MinibufferHistory
@@ -183,23 +185,20 @@
           (message "Did not delete file %s" filename))))))
 (bind-key* "C-c D"  'delete-file-and-buffer)
 
-;; Rename file and buffer
-;; http://steve.yegge.googlepages.com/my-dot-emacs-file
-(defun rename-file-and-buffer (new-name)
-  "Rename both the current buffer and the file it's visiting to NEW-NAME."
-  (interactive "sNew name: ")
-  (let ((name (buffer-name))
-        (filename (buffer-file-name)))
-    (if (not filename)
-        (message "Buffer '%s' is not visiting a file!" name)
-      (if (get-buffer new-name)
-          (message "A buffer named '%s' already exists!" new-name)
-        (progn
-          (rename-file filename new-name 1)
-          (rename-buffer new-name)
-          (set-visited-file-name new-name)
-          (set-buffer-modified-p nil))))))
-(bind-key* "C-c R" 'rename-file-and-buffer)
+;; Rename the current file and its buffer with C-c R
+;; Define rename-visited-file on Emacs versions before 29, which lack it
+(when (< emacs-major-version 29)
+  (defun rename-visited-file (new-location)
+    "Rename the file visited by the current buffer to NEW-LOCATION, and visit it there."
+    (interactive (list (read-file-name "Rename visited file to: ")))
+    ;; Given a directory, keep the file's name and move it there
+    (when (and buffer-file-name (file-directory-p new-location))
+      (setq new-location
+            (expand-file-name (file-name-nondirectory buffer-file-name) new-location)))
+    (when (and buffer-file-name (file-exists-p buffer-file-name))
+      (rename-file buffer-file-name new-location))
+    (set-visited-file-name new-location nil t)))
+(bind-key* "C-c R" 'rename-visited-file)
 
 ;; Zoom in and out of panes like tmux zoom
 ;; https://github.com/kaushalmodi/.emacs.d/blob/master/setup-files/setup-windows-buffers.el#L481-L501
