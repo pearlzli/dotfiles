@@ -83,6 +83,13 @@
                 (lambda () (interactive) (ediff-revert-buffers-then-recompute-diffs t))))))
 
 ;; =========================================================
+;; Emacs Lisp
+;; =========================================================
+
+;; Show a table of contents of sections, subsections, and definitions with C-c t
+(define-key emacs-lisp-mode-map (kbd "C-c t") 'my-toc)
+
+;; =========================================================
 ;; HTML
 ;; =========================================================
 
@@ -93,13 +100,9 @@
 ;; Julia
 ;; =========================================================
 
-;; Show a table of contents of functions with C-c t
-;; https://stackoverflow.com/a/24994254/2756250
-(defun julia-occur-functions ()
-  "Show a table of contents of function definitions for the current document."
-  (interactive) (occur "^function") (other-window 1))
+;; Show a table of contents of sections, subsections, and definitions with C-c t
 (with-eval-after-load 'julia-mode
-  (define-key julia-mode-map (kbd "C-c t") 'julia-occur-functions))
+  (define-key julia-mode-map (kbd "C-c t") 'my-toc))
 
 ;; Replace a LaTeX name before point, such as \pi, with its Unicode character with TAB
 (with-eval-after-load 'julia-mode
@@ -278,12 +281,8 @@
 ;; ---------------------------------------------------------
 
 ;; Show a table of contents of citation keys with C-c t
-;; https://stackoverflow.com/a/24994254/2756250
-(defun bibtex-occur-citation-keys ()
-  "Show a table of contents of citation keys for the current document."
-  (interactive) (occur "^@") (other-window 1))
 (with-eval-after-load 'bibtex
-  (define-key bibtex-mode-map (kbd "C-c t") 'bibtex-occur-citation-keys))
+  (define-key bibtex-mode-map (kbd "C-c t") 'my-toc))
 
 ;; =========================================================
 ;; Markdown
@@ -369,16 +368,13 @@
 ;; Navigation
 ;; ---------------------------------------------------------
 
-;; List the document's headings in an Occur buffer with C-c t
-;; https://stackoverflow.com/a/24994254/2756250
-(defun markdown-occur-headings ()
-  "Show the table of contents for the current document."
-  (interactive) (occur "#+ ") (other-window 1))
+;; Show a table of contents of headings with C-c t
+(with-eval-after-load 'markdown-mode
+  (define-key markdown-mode-map (kbd "C-c t") 'my-toc))
 
 ;; C-c C-f now inserts markup, so free C-c C-b as well
 ;; Move between headings at the same level with C-c C-n and C-c C-p instead
 (with-eval-after-load 'markdown-mode
-  (define-key markdown-mode-map (kbd "C-c t") 'markdown-occur-headings)
   (define-key markdown-mode-map (kbd "C-c C-b") nil)
   (define-key markdown-mode-map (kbd "C-c C-p") 'markdown-outline-previous-same-level)
   (define-key markdown-mode-map (kbd "C-c C-n") 'markdown-outline-next-same-level))
@@ -412,13 +408,9 @@
 ;; https://stackoverflow.com/a/51966682/2756250
 (setq python-indent-guess-indent-offset-verbose nil)
 
-;; Show a table of contents of functions and classes with C-c t
-;; https://stackoverflow.com/a/24994254/2756250
-(defun python-occur-functions-and-classes ()
-  "Show a table of contents of function and class definitions for the current document."
-  (interactive) (occur "\\bdef\\b\\|^class\\b") (other-window 1))
+;; Show a table of contents of sections, subsections, and definitions with C-c t
 (with-eval-after-load 'python
-  (define-key python-mode-map (kbd "C-c t") 'python-occur-functions-and-classes))
+  (define-key python-mode-map (kbd "C-c t") 'my-toc))
 
 ;; Add Julia-like tab-Unicode substitution
 (defun my-latexsub-or-indent ()
@@ -462,3 +454,18 @@
   (define-key ado-mode-map (kbd "C-c C-a") 'ado-send-buffer-to-stata)
   (unless (bound-and-true-p xclip-mode)
     (display-warning 'initialization "xclip-mode not active; can't use ado-send-{command,buffer}-to-stata")))
+
+;; =========================================================
+;; Table of contents
+;; =========================================================
+
+;; Load the table of contents library (emacs/my-toc.el in the dotfiles repo) when first used
+;; This file is a symlink into the repo, so find the repo from its true name
+(let ((repo-dir (file-name-directory (file-truename load-file-name))))
+  (add-to-list 'load-path (expand-file-name "emacs" repo-dir)))
+(autoload 'my-toc "my-toc" "Show a table of contents of the current buffer." t)
+(autoload 'my-toc-use-sections-index "my-toc")
+
+;; Nest definitions in sections and subsections in these modes' imenu indexes
+(dolist (hook '(julia-mode-hook python-mode-hook emacs-lisp-mode-hook))
+  (add-hook hook 'my-toc-use-sections-index))
