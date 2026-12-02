@@ -120,12 +120,6 @@
 (bind-key* "C-x h" 'split-window-right)
 (bind-key* "C-x v" 'split-window-below)
 
-;; Load custom modes, e.g. Julia mode
-(load "~/.emacs-modes.el")
-
-;; Load local settings
-(load "~/.emacs-local.el")
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; ADVANCED EDITING
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -416,3 +410,13 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  )
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; MODE-SPECIFIC AND LOCAL SETTINGS
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;; Load custom modes, e.g. Julia mode
+(load "~/.emacs-modes.el")
+
+;; Load local settings last so they can override anything above
+(load "~/.emacs-local.el")
