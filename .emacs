@@ -267,9 +267,14 @@
 
 ;; Show row and column numbers in bottom bar
 ;; https://stackoverflow.com/a/43902887/2756250
+;; Count columns from 1 (%C) rather than 0 (%c)
 (column-number-mode t)
-(unless (version< emacs-version "26")
-  (setq column-number-indicator-zero-based nil))
+(when (>= emacs-major-version 26)
+  (if (>= emacs-major-version 28)
+      (progn
+        (setq mode-line-position-column-format '(" C%C"))
+        (setq mode-line-position-column-line-format '(" (%l,%C)")))
+    (setq column-number-indicator-zero-based nil)))
 
 ;; Show line numbers
 (global-display-line-numbers-mode t)
