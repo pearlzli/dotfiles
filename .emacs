@@ -277,8 +277,15 @@
     (setq column-number-indicator-zero-based nil)))
 
 ;; Show line numbers
-(global-display-line-numbers-mode t)
-(bind-key* "C-x l" 'display-line-numbers-mode)
+(if (>= emacs-major-version 26)
+    ;; display-line-numbers-mode was added in Emacs 26
+    (progn
+      (global-display-line-numbers-mode t)
+      (bind-key* "C-x l" 'display-line-numbers-mode))
+  ;; Older versions use linum-mode
+  (global-linum-mode t)
+  (setq linum-format "%4d ")
+  (bind-key* "C-x l" 'linum-mode))
 
 ;; Unique buffer names, e.g. filename<dir1> and filename<dir2>
 (require 'uniquify)

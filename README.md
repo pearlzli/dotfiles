@@ -24,8 +24,3 @@ To set up a new machine:
    1. [Login items](https://support.apple.com/guide/mac-help/change-login-items-extensions-settings-mtusr003/mac): see [mac-login-items.md](https://github.com/pearlzli/dotfiles/blob/master/mac-login-items.md)
 
 1. Install [Vimium](https://chrome.google.com/webstore/detail/vimium/dbepggeogbaibhgnhhndojpepiihcmeb?hl=en) Chrome extension and copy [vimium-keymap.md](https://github.com/pearlzli/dotfiles/blob/master/vimium-keymap.md) into custom key mappings. If on MacOS, [check the "Ignore keyboard layout" advanced setting](https://github.com/philc/vimium/issues/3197#issuecomment-614829140) in order to use mappings involving the meta key.
-
-## Branches
-
-- `main`
-- `pre-emacs-24.4`: replaces `with-eval-after-load` ([introduced in Emacs 24.4](https://stackoverflow.com/a/21880276/2756250)) with `eval-after-load`

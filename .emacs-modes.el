@@ -1,5 +1,10 @@
 ;;; -*- lexical-binding: t; -*-
 
+;; Define with-eval-after-load for Emacs versions < 24.4)
+(unless (fboundp 'with-eval-after-load)
+  (defmacro with-eval-after-load (file &rest body)
+    `(eval-after-load ,file '(progn ,@body))))
+
 ;; =========================================================
 ;; CSV
 ;; =========================================================
