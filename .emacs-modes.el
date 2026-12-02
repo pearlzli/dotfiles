@@ -290,14 +290,6 @@
 (with-eval-after-load 'bibtex
   (define-key bibtex-mode-map (kbd "C-c t") 'bibtex-occur-citation-keys))
 
-;; ---------------------------------------------------------
-;; Warnings
-;; ---------------------------------------------------------
-
-;; Hide warnings from AUCTeX
-(with-eval-after-load 'warnings
-  (add-to-list 'warning-suppress-types '(auctex)))
-
 ;; =========================================================
 ;; Markdown
 ;; =========================================================
