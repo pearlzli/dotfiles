@@ -35,7 +35,7 @@
 ;; Highlight cursor
 ;; Requires `after-focus-change-function`, introduced in emacs 27
 ;; https://github.com/Malabarba/beacon/issues/87
-(unless (version< emacs-version "27")
+(when (>= emacs-major-version 27)
   (beacon-mode t)
   (setq beacon-size 40)
   (bind-key* "M-o" 'beacon-blink))
