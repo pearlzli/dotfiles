@@ -187,8 +187,7 @@
               (delete-file filename)
               (message "Deleted file %s" filename)
               (kill-buffer))
-          (progn
-            message "Did not delete file %s" filename))))))
+          (message "Did not delete file %s" filename))))))
 (bind-key* "C-c D"  'delete-file-and-buffer)
 
 ;; Rename file and buffer
