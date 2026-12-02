@@ -20,8 +20,11 @@
 ;; Diff mode
 ;; ---------------------------------------------------------
 
+;; Don't highlight trailing whitespace in diff buffers
+(add-hook 'diff-mode-hook (lambda () (setq show-trailing-whitespace nil)))
+
+;; Colors for headers, context lines, and added, changed, and removed lines
 (with-eval-after-load 'diff-mode
-  (set-face-background 'trailing-whitespace nil)
   (set-face-foreground 'diff-header "black")
   (set-face-foreground 'diff-context "brightblack")
   (set-face-attribute 'diff-added nil :background "green" :foreground "black")
@@ -35,13 +38,14 @@
 ;; SMerge mode
 ;; ---------------------------------------------------------
 
+;; Show conflict markers in gray, and each side of a conflict in the diff-mode colors
 (with-eval-after-load 'smerge-mode
   (set-face-background 'smerge-markers "brightblack")
   (set-face-attribute 'smerge-lower nil :inherit 'diff-added :background nil)
   (set-face-attribute 'smerge-upper nil :inherit 'diff-removed :background nil)
   (set-face-attribute 'smerge-refined-added nil :inherit 'diff-added :background nil)
   (set-face-attribute 'smerge-refined-changed nil :inherit 'diff-changed :background nil)
-  (set-face-attribute 'smerge-refined-removed nil :inherit 'diff-removed) :background nil)
+  (set-face-attribute 'smerge-refined-removed nil :inherit 'diff-removed :background nil))
 
 ;; ---------------------------------------------------------
 ;; Ediff (interactive diffing and merging)
