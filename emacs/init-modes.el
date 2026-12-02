@@ -459,10 +459,7 @@
 ;; Table of contents
 ;; =========================================================
 
-;; Load the table of contents library (emacs/my-toc.el in the dotfiles repo) when first used
-;; This file is a symlink into the repo, so find the repo from its true name
-(let ((repo-dir (file-name-directory (file-truename load-file-name))))
-  (add-to-list 'load-path (expand-file-name "emacs" repo-dir)))
+;; Load the table of contents library (my-toc.el) when first used
 (autoload 'my-toc "my-toc" "Show a table of contents of the current buffer." t)
 (autoload 'my-toc-use-sections-index "my-toc")
 

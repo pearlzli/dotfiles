@@ -4,13 +4,18 @@
 ;; Setup
 ;; =========================================================
 
+;; Find settings files and libraries in the dotfiles repo's emacs directory
+;; ~/.emacs is a symlink into the repo, so find the repo from this file's true name
+(let ((repo-dir (file-name-directory (file-truename load-file-name))))
+  (add-to-list 'load-path (expand-file-name "emacs" repo-dir)))
+
 ;; Initialize installed packages before configuring them (automatic since Emacs 27)
 (require 'package)
 (when (< emacs-major-version 27)
   (package-initialize))
 
 ;; Set package archives and package-selected-packages
-(load "~/.emacs-packages.el")
+(load "init-packages.el")
 
 ;; User details
 (setq user-full-name "Pearl Li")
@@ -310,8 +315,8 @@
 ;; Mode-specific and local settings
 ;; =========================================================
 
-;; Load custom modes, e.g. Julia mode
-(load "~/.emacs-modes.el")
+;; Load settings for specific modes, e.g. Julia mode
+(load "init-modes.el")
 
 ;; Load local settings last so they can override anything above
 (load "~/.emacs-local.el")

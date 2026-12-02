@@ -231,7 +231,7 @@ esac
 cd $HOME
 
 # Create symlinks
-for file in ".bashrc" ".tmux.conf" ".emacs" ".emacs-modes.el" ".emacs-packages.el" ".gitconfig" ".condarc"; do
+for file in ".bashrc" ".tmux.conf" ".emacs" ".gitconfig" ".condarc"; do
     try_symlink "$file"
 done
 
@@ -327,9 +327,9 @@ maybe_mkdir "$HOME/.emacs.d/backup"
 
 cd "$HOME/.emacs.d"
 
-# Install emacs packages from package manager
-emacs --script "$dotfile_dir/install-emacs-packages.el"
+# Install Emacs packages from package manager
+emacs --script "$dotfile_dir/emacs/install-packages.el"
 
-# Emacs Stata mode
+# Install Emacs Stata mode from GitHub
 $my_timeout git clone "https://github.com/louabill/ado-mode.git"
 timeout_result "$?" "ado-mode"

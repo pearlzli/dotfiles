@@ -2,7 +2,7 @@
 (package-initialize)
 
 ;; Set package archives and package-selected-packages
-(load (expand-file-name ".emacs-packages.el" (file-name-directory load-file-name)))
+(load (expand-file-name "init-packages.el" (file-name-directory load-file-name)))
 
 ;; Install current GNU ELPA signing keys before anything checks signatures
 ;; Older Emacs versions ship only keys that have since expired
