@@ -134,6 +134,23 @@
      ("paragraph" . 5)
      ("subparagraph" . 6)
      ("frametitle" . -5))) ; negative level is unnumbered version of positive value
+;; Label prefixes for theorem-like environments, with type key T
+(setq reftex-label-alist
+      '(("assump" ?T "assump:" nil nil nil -3)
+        ("claim" ?T "claim:" nil nil nil -3)
+        ("conj" ?T "conj:" nil nil nil -3)
+        ("corollary" ?T "cor:" nil nil nil -3)
+        ("defn" ?T "defn:" nil nil nil -3)
+        ("lemma" ?T "lemma:" nil nil nil -3)
+        ("prop" ?T "prop:" nil nil nil -3)
+        ("theorem" ?T "theorem:" nil nil nil -3)
+        ("remark" ?T "remark:" nil nil nil -3)))
+;; Reference macros offered when inserting a reference, with the key that selects each
+(setq reftex-ref-style-alist
+      '(("Default" t (("\\ref" ?\C-m) ("\\pageref" ?p) ("\\eqref" ?e)))
+        ("Cleveref" "cleveref"
+         (("\\cref" ?c) ("\\Cref" ?C) ("\\cpageref" ?d) ("\\Cpageref" ?D)))))
+(setq reftex-ref-style-default-list '("Default" "Cleveref"))
 
 ; BibTeX
 (defun bibtex-occur-citation-keys () ; https://stackoverflow.com/a/24994254/2756250
@@ -156,8 +173,41 @@
 (setq font-latex-match-textual-keywords '(("floatnote" "{")))
 (setq font-latex-match-warning-keywords '(("todo" "{")))
 
+; TeX commands (C-c C-c)
+(with-eval-after-load 'tex
+  ;; Open the PDF in Skim
+  (setcar (cdr (assoc "View" TeX-command-list)) "open -a Skim %s.pdf")
+  ;; Regenerate the parsed style files for my classes and packages
+  (add-to-list 'TeX-command-list
+               '("Auto Generate" "my-TeX-auto-generate" TeX-run-function nil t
+                 :help "Auto generate and reapply style hooks")
+               t))
+
+; Insertion and indentation
+(with-eval-after-load 'latex
+  ;; Don't line up & in align environments
+  (dolist (env '("align" "align*"))
+    (let ((entry (assoc env LaTeX-indent-environment-list)))
+      (when entry
+        (setcdr entry nil))))
+  ;; Don't ask for a label when inserting a section
+  (setq LaTeX-section-hook (delq 'LaTeX-section-label LaTeX-section-hook)))
+;; Insert braces after \bracket, \curly, and \paren but not after the other macros listed
+(setq TeX-insert-braces-alist
+      '(("bracket" . t)
+        ("centering")
+        ("clearpage")
+        ("curly" . t)
+        ("maketitle")
+        ("noindent")
+        ("pagebreak")
+        ("paren" . t)
+        ("titlepage")))
+
 ; Misc
 (setq TeX-date-format "%B %-d, %Y") ; Month D, YYYY (https://emacs.stackexchange.com/a/13046/14500)
+(with-eval-after-load 'warnings
+  (add-to-list 'warning-suppress-types '(auctex)))
 
 ;; =========================================================
 ;; Markdown
@@ -165,6 +215,7 @@
 
 (setq markdown-asymmetric-header t)
 (setq markdown-enable-math t)
+(setq markdown-hide-urls t)
 (setq markdown-fontify-code-blocks-natively t)
 (setq markdown-list-indent-width 2)
 (add-hook 'markdown-mode-hook 'pandoc-mode)
