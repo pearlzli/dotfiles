@@ -2,6 +2,8 @@
 
 Use the Oxford comma in every list of three or more items (`a, b, and c`, not `a, b and c`), in everything you write: chat, commit messages, READMEs, docs, comments, and docstrings.
 
+Don't add "own" where a possessive already says it: write "the plot's threshold", not "the plot's own threshold", and "its title", not "its own title". Use "own" only to mark a contrast the sentence would otherwise lose.
+
 # Code style
 
 ## Docstrings
