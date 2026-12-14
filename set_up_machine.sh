@@ -169,6 +169,27 @@ case $OSTYPE in
         brew install gcc   # HDF5.jl
         brew install cmake # Polynomials.jl
 
+        # Install each Claude skill's Homebrew dependencies
+        for brewfile in "$dotfile_dir"/claude-skills/*/Brewfile; do
+            [ -f "$brewfile" ] || continue
+            skill=$(basename "$(dirname "$brewfile")")
+            if brew bundle --file="$brewfile" --no-upgrade; then
+                echo "${green}Installed Homebrew dependencies of skill $skill${normal}"
+            else
+                echo "${red}Could not install Homebrew dependencies of skill $skill${normal}"
+            fi
+        done
+
+        # Build the uv environment of each Claude skill script with a PEP 723 header
+        find "$dotfile_dir/claude-skills" -name "*.py" | while read -r script; do
+            grep -q "^# /// script" "$script" || continue
+            if uv sync --script "$script"; then
+                echo "${green}Installed Python dependencies of $script${normal}"
+            else
+                echo "${red}Could not install Python dependencies of $script${normal}"
+            fi
+        done
+
         # Set environment variables
         try_addpath "/Library/TeX/texbin" 0
         try_setenv "JUPYTER" "/opt/homebrew/bin/jupyter"
