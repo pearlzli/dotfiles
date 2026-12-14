@@ -1,0 +1,1 @@
+brew "uv" # runs extract_annotations.py
