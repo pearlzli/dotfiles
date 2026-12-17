@@ -298,6 +298,12 @@ maybe_mkdir "$HOME/.ipython/profile_default"
 cd "$HOME/.ipython/profile_default"
 try_symlink "ipython_config.py"
 
+# JupyterLab keyboard shortcuts
+shortcuts_dir="$HOME/.jupyter/lab/user-settings/@jupyterlab/shortcuts-extension"
+maybe_mkdir "$shortcuts_dir"
+cd "$shortcuts_dir"
+try_symlink "jupyterlab-keymap.json" "shortcuts.jupyterlab-settings"
+
 # JupyterLab extension
 case "$OSTYPE" in
     darwin*) labextensions_dir="$HOME/Library/Jupyter/labextensions" ;;

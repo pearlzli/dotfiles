@@ -197,5 +197,25 @@
             "selector": ".jp-Notebook:focus",
             "disabled": true,
         },
+
+        // JupyterLab 4 uses a different selector for the default J and K key bindings
+        {
+            "args": {},
+            "command": "notebook:move-cursor-down",
+            "keys": [
+                "J"
+            ],
+            "selector": ".jp-Notebook.jp-mod-commandMode:not(.jp-mod-readWrite) :focus",
+            "disabled": true,
+        },
+        {
+            "args": {},
+            "command": "notebook:move-cursor-up",
+            "keys": [
+                "K"
+            ],
+            "selector": ".jp-Notebook.jp-mod-commandMode:not(.jp-mod-readWrite) :focus",
+            "disabled": true,
+        },
     ]
 }
