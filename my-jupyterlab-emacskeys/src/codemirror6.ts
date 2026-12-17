@@ -1,19 +1,39 @@
 import {
+    cursorCharLeft,
+    cursorCharRight,
     cursorDocEnd,
     cursorDocStart,
     cursorGroupLeft,
     cursorGroupRight,
+    cursorLineDown,
+    cursorLineUp,
     cursorPageDown,
+    cursorPageUp,
     defaultKeymap,
+    indentLess,
+    indentMore,
+    selectCharLeft,
+    selectCharRight,
     selectDocEnd,
     selectDocStart,
     selectGroupLeft,
     selectGroupRight,
+    selectLineDown,
+    selectLineUp,
     selectPageDown,
+    selectPageUp,
+    toggleComment,
 } from '@codemirror/commands';
 import { Prec, StateEffect, StateField, Text } from '@codemirror/state';
-import { Command, EditorView, KeyBinding, keymap } from '@codemirror/view';
+import {
+    Command,
+    EditorView,
+    KeyBinding,
+    keymap,
+    runScopeHandlers,
+} from '@codemirror/view';
 import { EditorExtensionRegistry, IEditorExtensionRegistry } from '@jupyterlab/codemirror';
+import { base, shift } from 'w3c-keyname';
 import { copyText, killText, readText } from './clipboard';
 
 const setMarkActive = StateEffect.define<boolean>();
@@ -72,32 +92,51 @@ const cutRegion: Command = view => {
     return true;
 };
 
-// The editor, its text, and the cursor position just after the last C-k.
+// The editor, its text, and the cursor position just after the last kill.
 let lastKill: { view: EditorView; doc: Text; cursor: number } | undefined;
 
-/** Cut the selection, the rest of the line, or the line break if the cursor is before it. */
-const killLine: Command = view => {
+/** Cut the selection, or the text between the cursor and `target` if nothing is selected. */
+function kill(view: EditorView, target: number): boolean {
     const { state } = view;
     if (state.readOnly) return false;
-    const { from, empty } = state.selection.main;
-    let { to } = state.selection.main;
-    if (empty) {
-        const lineEnd = state.doc.lineAt(from).to;
-        to = from < lineEnd ? lineEnd : Math.min(from + 1, state.doc.length);
-    }
-    if (from === to) return true;
+    const { from, to, head, empty } = state.selection.main;
+    const backward = empty && target < head;
+    const changes = empty
+        ? { from: Math.min(head, target), to: Math.max(head, target) }
+        : { from, to };
+    if (changes.from === changes.to) return true;
 
     const repeated =
-        lastKill?.view === view && lastKill.doc.eq(state.doc) && lastKill.cursor === from;
-    killText(state.sliceDoc(from, to), repeated);
-    view.dispatch({
-        changes: { from, to },
-        userEvent: 'delete.cut',
-        scrollIntoView: true,
-    });
-    lastKill = { view, doc: view.state.doc, cursor: from };
+        lastKill?.view === view && lastKill.doc.eq(state.doc) && lastKill.cursor === head;
+    killText(state.sliceDoc(changes.from, changes.to), repeated, backward);
+    view.dispatch({ changes, userEvent: 'delete.cut', scrollIntoView: true });
+    lastKill = { view, doc: view.state.doc, cursor: changes.from };
     return true;
+}
+
+/** Kill the rest of the line, or the line break if the cursor is before it. */
+const killLine: Command = view => {
+    const { doc, selection } = view.state;
+    const { head } = selection.main;
+    const lineEnd = doc.lineAt(head).to;
+    return kill(view, head < lineEnd ? lineEnd : Math.min(head + 1, doc.length));
 };
+
+/** Return a command that kills to the end of the next word or the start of the previous one. */
+function killWord(forward: boolean): Command {
+    return view => {
+        const { main } = view.state.selection;
+        return kill(view, view.moveByGroup(main, forward).head);
+    };
+}
+
+/** Return a command that runs `command` `count` times. */
+function repeat(command: Command, count: number): Command {
+    return view => {
+        for (let i = 0; i < count; i++) command(view);
+        return true;
+    };
+}
 
 /** Replace the selection with the clipboard's text. */
 const paste: Command = view => {
@@ -111,19 +150,17 @@ const paste: Command = view => {
     return true;
 };
 
+/** Keys that move the cursor. `shift` is the version of `run` that extends the selection. */
 const movementKeys: KeyBinding[] = [
-    { key: 'Alt-f', run: cursorGroupRight, shift: selectGroupRight, preventDefault: true },
-    { key: 'Alt-b', run: cursorGroupLeft, shift: selectGroupLeft, preventDefault: true },
-    { key: 'Alt-<', run: cursorDocStart, shift: selectDocStart, preventDefault: true },
-    { key: 'Alt->', run: cursorDocEnd, shift: selectDocEnd, preventDefault: true },
-    // The U.S. Mac keyboard layout types these characters for the same keys with Option.
-    { mac: 'Alt-ƒ', run: cursorGroupRight, shift: selectGroupRight, preventDefault: true },
-    { mac: 'Alt-∫', run: cursorGroupLeft, shift: selectGroupLeft, preventDefault: true },
-    { mac: 'Alt-¯', run: cursorDocStart, shift: selectDocStart, preventDefault: true },
-    { mac: 'Alt-˘', run: cursorDocEnd, shift: selectDocEnd, preventDefault: true },
-    // It types these characters for Shift-Option-f and Shift-Option-b.
-    { mac: 'Alt-Ï', run: selectGroupRight, preventDefault: true },
-    { mac: 'Alt-ı', run: selectGroupLeft, preventDefault: true },
+    { key: 'Alt-f', run: cursorGroupRight, shift: selectGroupRight },
+    { key: 'Alt-b', run: cursorGroupLeft, shift: selectGroupLeft },
+    { key: 'Alt-F', run: repeat(cursorCharRight, 20), shift: repeat(selectCharRight, 20) },
+    { key: 'Alt-B', run: repeat(cursorCharLeft, 20), shift: repeat(selectCharLeft, 20) },
+    { key: 'Alt-n', run: repeat(cursorLineDown, 10), shift: repeat(selectLineDown, 10) },
+    { key: 'Alt-p', run: repeat(cursorLineUp, 10), shift: repeat(selectLineUp, 10) },
+    { key: 'Alt-v', run: cursorPageUp, shift: selectPageUp },
+    { key: 'Alt-<', run: cursorDocStart, shift: selectDocStart },
+    { key: 'Alt->', run: cursorDocEnd, shift: selectDocEnd },
 ];
 
 /** Movement keys that extend the selection, and that do nothing unless the mark is active. */
@@ -142,21 +179,47 @@ const regionKeys: KeyBinding[] = [
         run: view => view.state.field(markActive) && shift!(view),
     }));
 
+const editingKeys: KeyBinding[] = [
+    { key: 'Ctrl-Space', run: setMark },
+    { key: 'Ctrl-g', run: cancelMark },
+    { key: 'Alt-w', run: copyRegion },
+    { key: 'Ctrl-w', run: cutRegion },
+    { key: 'Ctrl-k', run: killLine },
+    { key: 'Alt-d', run: killWord(true) },
+    { key: 'Alt-Backspace', run: killWord(false) },
+    { key: 'Ctrl-y', run: paste },
+    { key: 'Alt-;', run: toggleComment },
+    { key: 'Alt-}', run: indentMore },
+    { key: 'Alt-{', run: indentLess },
+];
+
+const isMac = /Mac/.test(navigator.platform);
+
+/** Handle Option combinations on a Mac by the key pressed, not the character it types. */
+function handleOptionKey(event: KeyboardEvent, view: EditorView): boolean {
+    if (!isMac || !event.altKey || event.ctrlKey || event.metaKey) return false;
+    const { keyCode, shiftKey } = event;
+    const key = (shiftKey ? shift : base)[keyCode];
+    if (!key || key === event.key) return false;
+    const translated = new KeyboardEvent('keydown', {
+        key,
+        keyCode,
+        shiftKey,
+        altKey: true,
+    });
+    return runScopeHandlers(view, translated, 'editor');
+}
+
 const emacsKeys = [
     markActive,
+    Prec.highest(EditorView.domEventHandlers({ keydown: handleOptionKey })),
     Prec.highest(keymap.of(regionKeys)),
     Prec.high(
-        keymap.of([
-            ...movementKeys,
-            { key: 'Ctrl-Space', run: setMark, preventDefault: true },
-            { key: 'Ctrl-g', run: cancelMark },
-            { key: 'Alt-w', run: copyRegion, preventDefault: true },
-            // The U.S. Mac keyboard layout types this character for Option-w.
-            { mac: 'Alt-∑', run: copyRegion, preventDefault: true },
-            { key: 'Ctrl-w', run: cutRegion, preventDefault: true },
-            { key: 'Ctrl-k', run: killLine, preventDefault: true },
-            { key: 'Ctrl-y', run: paste, preventDefault: true },
-        ]),
+        keymap.of(
+            [...movementKeys.map(({ key, run }) => ({ key, run })), ...editingKeys].map(
+                binding => ({ ...binding, preventDefault: binding.run !== cancelMark }),
+            ),
+        ),
     ),
     EditorView.domEventHandlers({
         copy: (event, view) => {

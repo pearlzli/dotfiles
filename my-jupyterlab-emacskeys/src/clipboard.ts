@@ -10,13 +10,14 @@ export function copyText(text: string): void {
 }
 
 /**
- * Copy text deleted with C-k to the system clipboard.
+ * Copy killed (deleted) text to the system clipboard.
  *
- * If `append` is true, add it to the text from the previous C-k, unless something else has been copied since.
+ * If `repeated` is true, add it to the previously killed text, unless something else has been copied since. Text killed backward goes before the previous text, so that pasting restores the original order.
  */
-export function killText(text: string, append: boolean): void {
-    lastCopied = append && lastCopied === lastKilled ? lastCopied + text : text;
-    lastKilled = lastCopied;
+export function killText(text: string, repeated: boolean, backward: boolean): void {
+    const previous = repeated && lastCopied === lastKilled ? lastKilled : '';
+    lastKilled = backward ? text + previous : previous + text;
+    lastCopied = lastKilled;
     pendingWrite = writeText(lastCopied);
 }
 

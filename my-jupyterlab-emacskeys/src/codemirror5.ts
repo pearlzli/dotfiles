@@ -40,20 +40,25 @@ function cutRegion(cm: any): void {
     cm.replaceSelection('', 'end', 'cut');
 }
 
-// The editor, its edit count, and the cursor position just after the last C-k.
+/** Return a negative number, zero, or a positive number if `a` is before, at, or after `b`. */
+function comparePositions(a: any, b: any): number {
+    return a.line - b.line || a.ch - b.ch;
+}
+
+// The editor, its edit count, and the cursor position just after the last kill.
 let lastKill: { cm: any; generation: number; cursor: any } | undefined;
 
-/** Cut the selection, the rest of the line, or the line break if the cursor is before it. */
-function killLine(cm: any): void {
+/** Cut the selection, or the text between the cursor and `target` if nothing is selected. */
+function kill(cm: any, target: any): void {
     if (cm.isReadOnly()) return;
-    const from = cm.getCursor('from');
-    let to = cm.getCursor('to');
-    if (!cm.somethingSelected()) {
-        const lineEnd = cm.getLine(from.line).length;
-        const atLineEnd = from.ch === lineEnd;
-        to = atLineEnd ? { line: from.line + 1, ch: 0 } : { line: from.line, ch: lineEnd };
-        // Keep the position inside the text if this is the last line.
-        to = cm.clipPos(to);
+    const cursor = cm.getCursor();
+    const selected = cm.somethingSelected();
+    const backward = !selected && comparePositions(target, cursor) < 0;
+    let from = backward ? target : cursor;
+    let to = backward ? cursor : target;
+    if (selected) {
+        from = cm.getCursor('from');
+        to = cm.getCursor('to');
     }
     const text = cm.getRange(from, to);
     if (!text) return;
@@ -61,11 +66,29 @@ function killLine(cm: any): void {
     const repeated =
         lastKill?.cm === cm &&
         cm.isClean(lastKill!.generation) &&
-        lastKill!.cursor.line === from.line &&
-        lastKill!.cursor.ch === from.ch;
-    killText(text, repeated);
+        comparePositions(lastKill!.cursor, cursor) === 0;
+    killText(text, repeated, backward);
     cm.replaceRange('', from, to, '+delete');
     lastKill = { cm, generation: cm.changeGeneration(), cursor: from };
+}
+
+/** Kill the rest of the line, or the line break if the cursor is before it. */
+function killLine(cm: any): void {
+    const { line, ch } = cm.getCursor();
+    const lineEnd = cm.getLine(line).length;
+    const target = ch === lineEnd ? { line: line + 1, ch: 0 } : { line, ch: lineEnd };
+    // clipPos keeps the position inside the text if this is the last line.
+    kill(cm, cm.clipPos(target));
+}
+
+/** Kill to the end of the next word, or to the start of the previous one if `step` is -1. */
+function killWord(cm: any, step: 1 | -1): void {
+    kill(cm, cm.findPosH(cm.getCursor(), step, 'word'));
+}
+
+/** Run a CodeMirror command `count` times. */
+function repeat(cm: any, command: string, count: number): void {
+    for (let i = 0; i < count; i++) cm.execCommand(command);
 }
 
 /** Replace the selection with the clipboard's text. */
@@ -77,7 +100,6 @@ async function paste(cm: any): Promise<void> {
 /** Add the Emacs key bindings to CodeMirror 5's default keymap (JupyterLab 3). */
 export function addEmacsKeys(CodeMirror: any): void {
     Object.assign(CodeMirror.keyMap.default, {
-        // Shift extends the selection without a separate binding.
         'Alt-F': 'goWordRight',
         'Alt-B': 'goWordLeft',
         // CodeMirror 5 names keys without Shift applied, so these are M-< and M->.
@@ -89,10 +111,21 @@ export function addEmacsKeys(CodeMirror: any): void {
     // Keymaps added to the editor itself take priority over its keyMap and extraKeys options.
     CodeMirror.defineInitHook((cm: any) => {
         cm.addKeyMap({
-            // CodeMirror's emacs keymap doesn't use the system clipboard for these keys.
+            // CodeMirror's emacs keymap doesn't use the system clipboard to cut and copy.
             'Alt-W': () => copyRegion(cm),
             'Ctrl-W': () => cutRegion(cm),
             'Ctrl-K': () => killLine(cm),
+            'Alt-D': () => killWord(cm, 1),
+            'Alt-Backspace': () => killWord(cm, -1),
+            'Alt-N': () => repeat(cm, 'goLineDown', 10),
+            'Alt-P': () => repeat(cm, 'goLineUp', 10),
+            'Alt-V': 'goPageUp',
+            // CodeMirror names keys without Shift applied, so these are M-F, M-B, M-}, and M-{.
+            'Shift-Alt-F': () => repeat(cm, 'goCharRight', 20),
+            'Shift-Alt-B': () => repeat(cm, 'goCharLeft', 20),
+            'Shift-Alt-]': 'indentMore',
+            'Shift-Alt-[': 'indentLess',
+            'Alt-;': () => cm.toggleComment({ indent: true }),
             // JupyterLab binds Ctrl-G to search in each notebook cell's extraKeys option.
             'Ctrl-G': () => {
                 // Other keymaps, such as CodeMirror's emacs keymap, have their own Ctrl-G.

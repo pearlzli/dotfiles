@@ -18,7 +18,8 @@
     "@codemirror/state": "^6.2.0",
     "@codemirror/view": "^6.9.6",
     "@jupyterlab/application": "^3.0.0 || ^4.0.0",
-    "@jupyterlab/codemirror": "^3.0.0 || ^4.0.0"
+    "@jupyterlab/codemirror": "^3.0.0 || ^4.0.0",
+    "w3c-keyname": "^2.2.8"
   },
   "devDependencies": {
     "@jupyterlab/builder": "~4.2.5",
@@ -34,7 +35,7 @@
       }
     },
     "_build": {
-      "load": "static/remoteEntry.8c1fad9d07a2fce05ba7.js",
+      "load": "static/remoteEntry.061f866890ecb709f64c.js",
       "extension": "./extension"
     }
   },
