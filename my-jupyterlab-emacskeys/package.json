@@ -1,0 +1,40 @@
+{
+    "name": "my-jupyterlab-emacskeys",
+    "version": "0.1.0",
+    "description": "Emacs key bindings for JupyterLab's text editors",
+    "private": true,
+    "keywords": [
+        "jupyterlab-extension"
+    ],
+    "main": "lib/index.js",
+    "files": [
+        "lib/**/*.js"
+    ],
+    "scripts": {
+        "build": "tsc && jupyter labextension build ."
+    },
+    "dependencies": {
+        "@codemirror/commands": "6.3.3",
+        "@codemirror/state": "^6.2.0",
+        "@codemirror/view": "^6.9.6",
+        "@jupyterlab/application": "^3.0.0 || ^4.0.0",
+        "@jupyterlab/codemirror": "^3.0.0 || ^4.0.0"
+    },
+    "devDependencies": {
+        "@jupyterlab/builder": "~4.2.5",
+        "typescript": "~5.1.6"
+    },
+    "jupyterlab": {
+        "extension": true,
+        "outputDir": "labextension",
+        "sharedPackages": {
+            "@codemirror/commands": false,
+            "@jupyterlab/codemirror": {
+                "requiredVersion": "^3.0.0 || ^4.0.0"
+            }
+        }
+    },
+    "resolutions": {
+        "webpack": "5.93.0"
+    }
+}

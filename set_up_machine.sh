@@ -298,6 +298,15 @@ maybe_mkdir "$HOME/.ipython/profile_default"
 cd "$HOME/.ipython/profile_default"
 try_symlink "ipython_config.py"
 
+# JupyterLab extension
+case "$OSTYPE" in
+    darwin*) labextensions_dir="$HOME/Library/Jupyter/labextensions" ;;
+    *)       labextensions_dir="$HOME/.local/share/jupyter/labextensions" ;;
+esac
+maybe_mkdir "$labextensions_dir"
+cd "$labextensions_dir"
+try_symlink "my-jupyterlab-emacskeys/labextension" "my-jupyterlab-emacskeys"
+
 # Stata startup
 maybe_mkdir "$HOME/Documents/Stata"
 cd "$HOME/Documents/Stata"

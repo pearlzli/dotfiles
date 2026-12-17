@@ -1,0 +1,15 @@
+{
+    "compilerOptions": {
+        "module": "esnext",
+        "moduleResolution": "node",
+        "target": "ES2018",
+        "lib": ["DOM", "ES2020"],
+        "strict": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "types": [],
+        "rootDir": "src",
+        "outDir": "lib"
+    },
+    "include": ["src/*"]
+}
