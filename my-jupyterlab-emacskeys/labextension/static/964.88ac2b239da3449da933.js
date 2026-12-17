@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunkmy_jupyterlab_emacskeys=self.webpackChunkmy_jupyterlab_emacskeys||[]).push([[964],{964:(e,s,a)=>{function t(e){Object.assign(e.keyMap.default,{"Alt-F":"goWordRight","Alt-B":"goWordLeft"})}a.d(s,{addEmacsKeys:()=>t})}}]);

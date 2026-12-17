@@ -18,6 +18,14 @@ const plugin: JupyterFrontEndPlugin<void> = {
             const { addEmacsKeys } = await import('./codemirror5');
             addEmacsKeys(service.CodeMirror);
         }
+
+        // Use the command behind Edit > Undo, so C-u shares its undo history.
+        // In a notebook, it undoes edits to the active cell's text.
+        app.commands.addKeyBinding({
+            command: 'editmenu:undo',
+            keys: ['Ctrl U'],
+            selector: IEditorExtensionRegistry ? '.cm-editor' : '.CodeMirror',
+        });
     },
 };
 
