@@ -4,6 +4,12 @@ Use the Oxford comma in every list of three or more items (`a, b, and c`, not `a
 
 Don't add "own" where a possessive already says it: write "the plot's threshold", not "the plot's own threshold", and "its title", not "its own title". Use "own" only to mark a contrast the sentence would otherwise lose.
 
+## Pyramid principle
+
+Follow Barbara Minto's [pyramid principle](https://www.mckinsey.com/alumni/news-and-events/global-news/alumni-news/barbara-minto-mece-i-invented-it-so-i-get-to-say-how-to-pronounce-it) when writing prose. At every level of the text, lead with the main idea (e.g., a result, an assumption, or a definition), followed by supporting points. Each level should answer the question that the level above raises in the reader's mind: a main idea prompts a question such as "why?", "how?", or "what does that mean?", and the points beneath it answer that question. Ideally, the reader should be able to get a high-level picture of a document by reading the first sentence of each section, an overview of a given section by reading the first sentence of each subsection, and an overview of a subsection by reading the first sentence of each paragraph. I say "ideally" because this is a *principle* rather than a hard and fast rule that should be applied formulaically.
+
+Apply the pyramid principle to prose that is meant for humans to read - for example, text you draft for emails, reports, and slides. Don't apply to it docstrings or commit messages, which follow their own formats. Apply it only to text you write; don't revise or flag my existing text unless I ask for suggestions.
+
 # Code style
 
 ## Docstrings
