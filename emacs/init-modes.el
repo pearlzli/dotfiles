@@ -74,13 +74,13 @@
 (with-eval-after-load 'ediff
   (setq ediff-split-window-function 'split-window-horizontally))
 
-;; Revert the compared buffers and recompute the differences with M-r
-;; ediff-mode-map is rebuilt for each session, so bind keys from this hook
+;; Revert the compared buffers and recompute the differences with C-x C-r (or M-x revert-buffer)
+;; ediff-mode-map is rebuilt for each session, so set this from the setup hook
 (with-eval-after-load 'ediff
   (add-hook 'ediff-keymap-setup-hook
             (lambda ()
-              (define-key ediff-mode-map (kbd "M-r")
-                (lambda () (interactive) (ediff-revert-buffers-then-recompute-diffs t))))))
+              (setq-local revert-buffer-function
+                          (lambda (&rest _) (ediff-revert-buffers-then-recompute-diffs t))))))
 
 ;; =========================================================
 ;; Emacs Lisp
