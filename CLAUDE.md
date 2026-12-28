@@ -85,6 +85,8 @@ Write docstrings and comments in plain, precise terms rather than idiosyncratic 
 
 ## Comments
 
+Put what a caller needs in the docstring and how the code works in comments. A docstring describes the interface: what the function does, its arguments, its return value, and anything a caller must know to use it correctly. Implementation notes go in comments next to the lines they explain: why the code is written the way it is, quirks of a library it relies on, or why checks run in a particular order. For example, the reason a function checks one condition only after all the others belongs in a comment above that check, not in the docstring.
+
 Keep comments concise and next to the code they document. Don't write one long comment above a block that explains every step below it; split it up and put each piece directly above the lines it describes (e.g. the reason for a `continue` right above that `continue`).
 
 Don't break a long comment line just to fit a line-length limit. Instead, write one sentence per line and keep the sentences short.
