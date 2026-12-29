@@ -35,11 +35,11 @@
       }
     },
     "_build": {
-      "load": "static/remoteEntry.061f866890ecb709f64c.js",
+      "load": "static/remoteEntry.4ced73db7f6261e79bdc.js",
       "extension": "./extension"
     }
   },
   "resolutions": {
-    "webpack": "5.93.0"
+    "webpack": "5.104.1"
   }
 }
