@@ -152,6 +152,7 @@ case $OSTYPE in
 
         brew install coreutils # GNU file, shell, and text utilities
         brew install emacs
+        brew install gh # GitHub CLI
         brew install git
         brew install ipython
         brew install jupyterlab
