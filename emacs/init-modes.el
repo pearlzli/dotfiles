@@ -82,6 +82,22 @@
               (setq-local revert-buffer-function
                           (lambda (&rest _) (ediff-revert-buffers-then-recompute-diffs t))))))
 
+;; Restore the Ediff window layout from any buffer with C-c r
+(defun my-ediff-restore ()
+  "Switch to the *Ediff Control Panel* buffer and restore the Ediff window layout."
+  (interactive)
+  (let ((control-buffer
+         (cond ((eq major-mode 'ediff-mode) (current-buffer))
+               ;; A compared buffer lists the control buffers of its Ediff sessions
+               ((bound-and-true-p ediff-this-buffer-ediff-sessions)
+                (car ediff-this-buffer-ediff-sessions))
+               (t (get-buffer "*Ediff Control Panel*")))))
+    (unless (buffer-live-p control-buffer)
+      (user-error "No Ediff session"))
+    (switch-to-buffer control-buffer)
+    (ediff-recenter)))
+(bind-key "C-c r" 'my-ediff-restore)
+
 ;; =========================================================
 ;; Emacs Lisp
 ;; =========================================================
