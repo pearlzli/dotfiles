@@ -95,11 +95,31 @@ Signal a `user-error' if there is no Ediff session."
       (user-error "No Ediff session"))
     control-buffer))
 
-;; Restore the Ediff window layout from any buffer with C-c r
+(defun my-ediff--highlighting-on-p ()
+  "Return non-nil if all differences are highlighted with faces.
+Call this in an Ediff control buffer."
+  (and ediff-use-faces ediff-highlight-all-diffs))
+
+(defun my-ediff--cycle-highlighting (done-p)
+  "Cycle the Ediff highlighting until DONE-P returns non-nil.
+Call this in an Ediff control buffer.  DONE-P is a function of no
+arguments, called in that buffer."
+  ;; Hide the message from each step of the cycle
+  (let ((inhibit-message t)
+        (steps 0))
+    ;; ediff-toggle-hilit cycles through all differences, the current difference, ASCII flags, and off
+    ;; Stop after one full cycle in case DONE-P is never satisfied, e.g. without face support
+    (while (and (not (funcall done-p)) (< steps 4))
+      (ediff-toggle-hilit)
+      (setq steps (1+ steps)))))
+
+;; Restore the Ediff window layout and highlighting from any buffer with C-c r
 (defun my-ediff-restore ()
-  "Switch to the Ediff control panel and restore the Ediff window layout."
+  "Switch to the Ediff control panel and restore the Ediff display.
+Restore the Ediff window layout, and highlight all differences."
   (interactive)
   (switch-to-buffer (my-ediff--control-buffer))
+  (my-ediff--cycle-highlighting #'my-ediff--highlighting-on-p)
   (ediff-recenter))
 (bind-key "C-c r" 'my-ediff-restore)
 
@@ -112,16 +132,9 @@ changing the window layout."
   (with-current-buffer (my-ediff--control-buffer)
     ;; ediff-toggle-hilit recenters, which restores the Ediff window layout
     (save-window-excursion
-      ;; Hide the message from each step of the cycle
-      (let ((inhibit-message t))
-        (if (eq ediff-highlighting-style 'off)
-            (ediff-toggle-hilit)
-          ;; ediff-toggle-hilit cycles through all differences, the current difference, ASCII flags, and off
-          ;; Step until off, with a bound in case off is never reached
-          (let ((steps 0))
-            (while (and (not (eq ediff-highlighting-style 'off)) (< steps 4))
-              (ediff-toggle-hilit)
-              (setq steps (1+ steps)))))))
+      (if (eq ediff-highlighting-style 'off)
+          (my-ediff--cycle-highlighting #'my-ediff--highlighting-on-p)
+        (my-ediff--cycle-highlighting (lambda () (eq ediff-highlighting-style 'off)))))
     (message "Ediff highlighting %s" (if (eq ediff-highlighting-style 'off) "off" "on"))))
 (bind-key "C-c h" 'my-ediff-toggle-highlighting)
 
