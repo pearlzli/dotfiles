@@ -82,10 +82,9 @@
               (setq-local revert-buffer-function
                           (lambda (&rest _) (ediff-revert-buffers-then-recompute-diffs t))))))
 
-;; Restore the Ediff window layout from any buffer with C-c r
-(defun my-ediff-restore ()
-  "Switch to the *Ediff Control Panel* buffer and restore the Ediff window layout."
-  (interactive)
+(defun my-ediff--control-buffer ()
+  "Return the Ediff control buffer for the current buffer.
+Signal a `user-error' if there is no Ediff session."
   (let ((control-buffer
          (cond ((eq major-mode 'ediff-mode) (current-buffer))
                ;; A compared buffer lists the control buffers of its Ediff sessions
@@ -94,9 +93,37 @@
                (t (get-buffer "*Ediff Control Panel*")))))
     (unless (buffer-live-p control-buffer)
       (user-error "No Ediff session"))
-    (switch-to-buffer control-buffer)
-    (ediff-recenter)))
+    control-buffer))
+
+;; Restore the Ediff window layout from any buffer with C-c r
+(defun my-ediff-restore ()
+  "Switch to the Ediff control panel and restore the Ediff window layout."
+  (interactive)
+  (switch-to-buffer (my-ediff--control-buffer))
+  (ediff-recenter))
 (bind-key "C-c r" 'my-ediff-restore)
+
+;; Turn highlighting of the differences off or on from any buffer with C-c h
+(defun my-ediff-toggle-highlighting ()
+  "Toggle highlighting of the differences in the current Ediff session.
+Turn highlighting off, or back on if it is already off, without
+changing the window layout."
+  (interactive)
+  (with-current-buffer (my-ediff--control-buffer)
+    ;; ediff-toggle-hilit recenters, which restores the Ediff window layout
+    (save-window-excursion
+      ;; Hide the message from each step of the cycle
+      (let ((inhibit-message t))
+        (if (eq ediff-highlighting-style 'off)
+            (ediff-toggle-hilit)
+          ;; ediff-toggle-hilit cycles through all differences, the current difference, ASCII flags, and off
+          ;; Step until off, with a bound in case off is never reached
+          (let ((steps 0))
+            (while (and (not (eq ediff-highlighting-style 'off)) (< steps 4))
+              (ediff-toggle-hilit)
+              (setq steps (1+ steps)))))))
+    (message "Ediff highlighting %s" (if (eq ediff-highlighting-style 'off) "off" "on"))))
+(bind-key "C-c h" 'my-ediff-toggle-highlighting)
 
 ;; =========================================================
 ;; Emacs Lisp
