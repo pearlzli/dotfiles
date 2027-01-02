@@ -14,6 +14,8 @@ Apply the pyramid principle to prose that is meant for humans to read - for exam
 
 ## Docstrings
 
+These rules don't apply to Emacs Lisp. Write Emacs Lisp docstrings the standard Emacs Lisp way: a first line that is a complete sentence on its own, further lines wrapped, arguments in uppercase, and symbols quoted as `` `symbol' ``.
+
 Do **not** wrap docstring text to a line-length limit. Write each paragraph as one long line and let the editor soft-wrap it; hard line breaks inside a paragraph make docstrings painful to edit and produce noisy diffs when a sentence changes. Line-length limits apply to code, not to prose.
 
 Make the first paragraph of a docstring (after the signature, in Julia) a one-sentence description of what the function does. Put further detail in later paragraphs.

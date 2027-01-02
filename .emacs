@@ -48,7 +48,8 @@
 ;; Would prefer M-] and M-[, but the latter is forbidden
 ;; https://emacs.stackexchange.com/a/48739/14500
 (defun my-indent-region-or-line ()
-  "Indent the region (or the current line if there's no active region) by 4 spaces."
+  "Indent the region by 4 spaces.
+If there's no active region, indent the current line instead."
   (interactive)
   (let (beg end)
     (if (region-active-p)
@@ -57,7 +58,8 @@
     (indent-rigidly beg end 4)
     (setq deactivate-mark nil)))
 (defun my-outdent-region-or-line ()
-  "Outdent the region (or the current line if there's no active region) by 4 spaces."
+  "Outdent the region by 4 spaces.
+If there's no active region, outdent the current line instead."
   (interactive)
   (let (beg end)
     (if (region-active-p)
@@ -71,7 +73,9 @@
 ;; Comment current line if no active region
 ;; https://stackoverflow.com/a/9697222/2756250
 (defun comment-or-uncomment-region-or-line ()
-  "Comment or uncomment the region or the current line if there's no active region."
+  "Comment or uncomment the region.
+If there's no active region, comment or uncomment the current
+line instead."
   (interactive)
   (let (beg end)
     (if (region-active-p)
@@ -85,7 +89,8 @@
 
 ;; Turn many spaces into just one space in a highlighted region
 (defun just-one-space-in-region (beg end)
-  "Replace all whitespace in the region with single spaces."
+  "Replace each run of whitespace in the region with a single space.
+When called from Lisp, operate on the text between BEG and END."
   (interactive "r")
   (save-excursion
     (save-restriction
@@ -130,7 +135,10 @@
 ;; Define revert-buffer-quick on Emacs versions before 29, which lack it
 (when (< emacs-major-version 29)
   (defun revert-buffer-quick (&optional auto-save)
-    "Revert the current buffer, asking for confirmation only if it has unsaved changes or isn't visiting a file."
+    "Revert the current buffer, asking for confirmation only if needed.
+Revert without asking if the buffer is visiting a file and has no
+unsaved changes.  With a prefix argument AUTO-SAVE, offer to
+revert from the auto-save file if it is newer than the file."
     (interactive "P")
     (if (and buffer-file-name (not (buffer-modified-p)))
         (progn
@@ -142,7 +150,7 @@
 ;; Delete file and buffer
 ;; http://emacsredux.com/blog/2013/04/03/delete-file-and-buffer/
 (defun delete-file-and-buffer ()
-  "Kill the current buffer and deletes the file it is visiting."
+  "Kill the current buffer and delete the file it is visiting."
   (interactive)
   (let ((filename (buffer-file-name)))
     (when filename
@@ -160,7 +168,8 @@
 ;; Define rename-visited-file on Emacs versions before 29, which lack it
 (when (< emacs-major-version 29)
   (defun rename-visited-file (new-location)
-    "Rename the file visited by the current buffer to NEW-LOCATION, and visit it there."
+    "Rename the file visited by the current buffer to NEW-LOCATION.
+Then visit the file at its new location."
     (interactive (list (read-file-name "Rename visited file to: ")))
     ;; Given a directory, keep the file's name and move it there
     (when (and buffer-file-name (file-directory-p new-location))
@@ -213,11 +222,14 @@
 ;; Zoom in and out of panes like tmux zoom
 ;; https://github.com/kaushalmodi/.emacs.d/blob/master/setup-files/setup-windows-buffers.el#L481-L501
 (defvar toggle-zoom-buffer--buffer-name nil
-  "Name of the buffer on which toggle-zoom-buffer is called.")
+  "Name of the buffer on which `toggle-zoom-buffer' is called.")
 (defvar toggle-zoom-buffer--window-configuration nil
-  "Window configuration before toggle-zoom-buffer was called.")
+  "Window configuration before `toggle-zoom-buffer' was called.")
 (defun toggle-zoom-buffer (&optional force-one-window)
-  "Toggle the frame state between deleting all windows other than the current window and the window state prior to that."
+  "Toggle between only the selected window and the earlier layout.
+If the frame has several windows, or with a prefix argument
+FORCE-ONE-WINDOW, save the window configuration and delete the
+other windows.  Otherwise, restore the saved configuration."
   (interactive "P")
   (if (or (null (one-window-p))
           force-one-window)

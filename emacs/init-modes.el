@@ -172,7 +172,7 @@ changing the window layout."
 ;; https://tex.stackexchange.com/a/410552/116532
 ;; https://www.gnu.org/software/auctex/manual/auctex/Parsing-Files.html
 (defun my-TeX-auto-generate ()
-  "Auto-generate and reapply style hooks"
+  "Auto-generate style hooks and reapply them."
   (TeX-auto-generate "~/dotfiles/tex/latex" "~/dotfiles/tex/latex/auto")
   (TeX-normal-mode))
 (with-eval-after-load 'tex
@@ -252,7 +252,10 @@ changing the window layout."
 
 ;; Treat beamer wideitemize/wideenumerate environments like itemize/enumerate
 (defun my-LaTeX-add-wide-lists ()
-  "In beamer documents that define wideitemize or wideenumerate, make `C-c C-e' start the environment with an `\\item', and make `M-RET' in it insert an `\\item' with beamer's overlay prompt."
+  "Treat the wideitemize and wideenumerate environments as lists.
+In beamer documents that define them, make `C-c C-e' start the
+environment with an `\\item', and make `M-RET' in it insert an
+`\\item' with beamer's overlay prompt."
   (when (eq (cdr (assoc "itemize" LaTeX-item-list)) 'LaTeX-item-beamer)
     (dolist (env '("wideitemize" "wideenumerate"))
       (when (assoc env (LaTeX-environment-list))
@@ -347,7 +350,8 @@ changing the window layout."
   "\\(?1:^\\|[^\\]\\)\\(?2:\\(?3:<mark>\\)\\(?4:[^ \n\t\\]\\|[^ \n\t]\\(?:.\\|\n[^\n]\\)*?[^\\ ]\\)\\(?5:</mark>\\)\\)"
   "Regular expression for matching highlighted text, <mark>...</mark>.
 
-- Group 1 matches the character before the opening <mark>, if any, ensuring that it is not a backslash escape.
+- Group 1 matches the character before the opening <mark>, if
+  any, ensuring that it is not a backslash escape.
 - Group 2 matches the entire expression, including delimiters.
 - Groups 3 and 5 match the opening and closing delimiters.
 - Group 4 matches the text inside the delimiters.")
@@ -362,7 +366,8 @@ changing the window layout."
   "\\(?1:^\\|[^\\]\\)\\(?2:\\(?3:\\$\\)\\(?4:[^ \n\t\\]\\|[^ \n\t]\\(?:.\\|\n[^\n]\\)*?[^\\ ]\\)\\(?5:\\$\\)\\)"
   "Regular expression for matching inline math, $...$.
 
-- Group 1 matches the character before the opening $, if any, ensuring that it is not a backslash escape.
+- Group 1 matches the character before the opening $, if any,
+  ensuring that it is not a backslash escape.
 - Group 2 matches the entire expression, including delimiters.
 - Groups 3 and 5 match the opening and closing delimiters.
 - Group 4 matches the text inside the delimiters.")
@@ -457,7 +462,9 @@ changing the window layout."
 
 ;; Add Julia-like tab-Unicode substitution
 (defun my-latexsub-or-indent ()
-  "Replace the LaTeX name before point, such as `\\pi', with its Unicode character from `julia-mode-latexsubs', or else indent the line."
+  "Replace the LaTeX name before point with its Unicode character.
+Look up the name, such as `\\pi', in `julia-mode-latexsubs'.  If
+there is no such name before point, indent the line instead."
   (interactive "*")
   (let* ((end (point))
          (beg (save-excursion
